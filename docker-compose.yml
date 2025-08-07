@@ -1,0 +1,108 @@
+
+services:
+  ollama:
+    build:
+      context: ./ollama
+      dockerfile: Dockerfile
+    image: kollab-ollama
+    container_name: kollab-ollama_service
+    runtime: nvidia  # Add this line
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all  # Add this line
+    entrypoint: ["/bin/sh", "-c"]
+    command: >
+      "ollama serve &
+      until curl -f http://localhost:11434; do sleep 1; done;
+      ollama pull mistral:7b-instruct-q4_0;
+      wait"
+    ports:
+      - "5014:11434"
+    networks:
+      - ollama_network
+    volumes:
+      - kollab-ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list | grep -q 'mistral:7b-instruct-q4_0' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+  database:
+    build:
+      context: ./database
+      dockerfile: Dockerfile
+    image: kollab-database
+    container_name: kollab-database_service
+    env_file: .env
+    environment:
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PWD}
+      - MYSQL_DATABASE=${DB_NAME}
+      - MYSQL_USER=${DB_USER}
+      - MYSQL_PASSWORD=${DB_PWD}
+    ports:
+      - "5012:3306"
+    networks:
+      - ollama_network
+    volumes:
+      - kollab-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "--password=${DB_ROOT_PWD}"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+  ai_integration:
+    build: AI_integration
+    image: kollab-ai-integration
+    container_name: kollab-ai_service
+    ports:
+      - "5013:5001"
+    networks:
+      - ollama_network
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      - OLLAMA_HOST=ollama
+
+  backend:
+    build: 
+      context: ./server
+      dockerfile: Dockerfile
+    image: kollab-backend
+    container_name: kollab-backend_service
+    ports:
+      - "8004:3000"
+    env_file: 
+      - ./server/.env 
+    networks:
+      - ollama_network
+    depends_on:
+      database:
+        condition: service_healthy
+      ai_integration:
+        condition: service_started
+      ollama:  
+        condition: service_healthy  
+    command: ["npm", "start"] 
+
+  frontend:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    image: kollab-frontend
+    container_name: kollab-frontend_service
+    ports:
+      - "8011:5173"
+    networks:
+      - ollama_network
+    environment:
+      - VITE_API_URL=http://sol1.swin.edu.vn:8004  # Use http://10.1.1.21:5011 in production
+    depends_on:
+      - backend
+
+networks:
+  ollama_network:
+    driver: bridge
+
+volumes:
+  kollab-db:
+  kollab-ollama:

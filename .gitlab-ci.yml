@@ -1,0 +1,152 @@
+stages:
+  - install
+  - lint
+  - test
+  - build
+
+variables:
+  NODE_VERSION: '21'
+  PYTHON_VERSION: '3.10'
+  OLLAMA_VERSION: 'latest'
+
+# Cache configurations
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - node_modules/
+    - server/node_modules/
+    - AI_integration/venv/
+
+# Frontend pipeline jobs
+frontend:install:
+  stage: install
+  image: node:${NODE_VERSION}-alpine
+  script:
+    - npm install
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 day
+
+frontend:lint:
+  stage: lint
+  image: node:${NODE_VERSION}-alpine
+  dependencies:
+    - frontend:install
+  script:
+    - npm run lint || echo "No lint command configured"
+  allow_failure: true
+
+frontend:test:
+  stage: test
+  image: node:${NODE_VERSION}-alpine
+  dependencies:
+    - frontend:install
+  script:
+    - npm run test || echo "No test command configured"
+  allow_failure: true
+
+frontend:build:
+  stage: build
+  image: node:${NODE_VERSION}-alpine
+  dependencies:
+    - frontend:install
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+
+# Server pipeline jobs
+server:install:
+  stage: install
+  image: node:${NODE_VERSION}-alpine
+  script:
+    - cd server
+    - npm install
+  artifacts:
+    paths:
+      - server/node_modules/
+    expire_in: 1 day
+
+server:lint:
+  stage: lint
+  image: node:${NODE_VERSION}-alpine
+  dependencies:
+    - server:install
+  script:
+    - cd server
+    - npm run lint || echo "No lint command configured"
+  allow_failure: true
+
+server:test:
+  stage: test
+  image: node:${NODE_VERSION}-alpine
+  dependencies:
+    - server:install
+  script:
+    - cd server
+    - npm run test || echo "No test command configured"
+  allow_failure: true
+
+server:build:
+  stage: build
+  image: node:${NODE_VERSION}-alpine
+  dependencies:
+    - server:install
+  script:
+    - cd server
+    - npm run build || echo "No build command configured"
+  artifacts:
+    paths:
+      - server/dist/
+    expire_in: 1 week
+
+# AI Integration pipeline jobs
+ai:install:
+  stage: install
+  image: python:${PYTHON_VERSION}
+  script:
+    - cd AI_integration
+    - python -m pip install --upgrade pip
+    - python -m pip install -r requirements.txt
+  artifacts:
+    paths:
+      - AI_integration/
+    expire_in: 1 day
+
+ai:lint:
+  stage: lint
+  image: python:${PYTHON_VERSION}
+  dependencies:
+    - ai:install
+  script:
+    - cd AI_integration
+    - python -m pip install flake8
+    - python -m flake8 .
+  allow_failure: true
+
+ai:test:
+  stage: test
+  image: python:${PYTHON_VERSION}
+  dependencies:
+    - ai:install
+  script:
+    - cd AI_integration
+    - python -m pip install pytest
+    - python -m pytest
+  allow_failure: true
+
+ai:build:
+  stage: build
+  image: python:${PYTHON_VERSION}
+  dependencies:
+    - ai:install
+  script:
+    - cd AI_integration
+    - echo "AI module ready for deployment"
+  artifacts:
+    paths:
+      - AI_integration/
+    expire_in: 1 week

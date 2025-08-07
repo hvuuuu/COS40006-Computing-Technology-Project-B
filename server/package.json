@@ -1,0 +1,37 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "nodemon server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.772.0",
+    "@aws-sdk/s3-request-presigner": "^3.772.0",
+    "axios": "^1.8.4",
+    "bcryptjs": "^3.0.2",
+    "cheerio": "^1.0.0",
+    "connect-redis": "^8.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "http-proxy-middleware": "^3.0.3",
+    "https-proxy-agent": "^7.0.6",
+    "multer": "^1.4.5-lts.2",
+    "mysql2": "^3.14.0",
+    "node-fetch": "^3.3.2",
+    "redis": "^4.7.0",
+    "sharp": "^0.33.5",
+    "vue-router": "^4.5.0"
+  }
+}

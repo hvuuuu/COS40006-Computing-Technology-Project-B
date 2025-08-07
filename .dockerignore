@@ -1,0 +1,45 @@
+# Ignore Node.js dependencies
+node_modules
+server/node_modules
+
+# Ignore Python virtual environment and dependencies
+venv
+
+# Ignore logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Ignore build and output directories
+dist
+dist-ssr
+build
+.cache
+public
+
+# Ignore test and debugging files
+coverage
+cypress/videos/
+cypress/screenshots/
+jest/
+__tests__/
+__mocks__/
+
+# Ignore IDE/editor files
+.vscode
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Ignore Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Ignore
